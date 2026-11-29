@@ -84,6 +84,9 @@ describe.skipIf(skip)('built client half (lib/client.js)', () => {
   function evaluateClient() {
     const code = readFileSync(CLIENT, 'utf8')
     const require = createRequire(import.meta.url)
+    // DSH 0.2.3-alpha.3 seeds React 19.3 into the browser module table; the
+    // workspace copy stands in for it, so a React 18 copy would be a false pass.
+    expect((require('react') as { version: string }).version).toMatch(/^19\./)
     let registration: { id: string; factory: (req: (spec: string) => unknown) => Record<string, unknown> } | undefined
     const platform = new Map<string, unknown>([
       ['react', require('react')],

@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.1.25 — 2026-11-29
+
+Verified DSH: `0.2.3-alpha.3` (installed runtime; npm `alpha`). npm `latest` and `next` remain `0.2.2-rc.5`.
+
+- 显式将 `0.2.3-alpha.3` 加入 DSH engine、settings peer 与兼容矩阵。`0.1.24` 对 alpha.3 只是**宽松接纳**——门禁靠尾段 `>=0.2.0 <0.3.0` 的 `includePrerelease` 放行，node-semver 默认规则是 **false**；显式加入后，门禁与严格 semver **都**接纳（`0.3.0` 实测仍被拒绝）。尾段对未实测的预发布仍会宽松放行，这与历史行为一致。
+- **客户端运行时换成 React 19**（alpha.2 → alpha.3 指南条目）：DSH 的 Web / Desktop 模块表由 React 18.3 改为 **19.3.1**，官方包按 `@types/react` 19.3 编译，不再支持 React 18。插件一直把 `react` / `react-dom` 留给宿主模块表，所以不改运行时接线；开发依赖改为 `react` / `react-dom` `^19.3.1`、`@types/react` / `@types/react-dom` `~19.3`。代码只用 `useState` / `useEffect` / `useCallback` / `useSyncExternalStore` / `createPortal`，没有 React 19 移除的 `ReactDOM.render`、`findDOMNode`、`unmountComponentAtNode`、`react-dom/test-utils`、字符串 ref、legacy context 或函数组件 `defaultProps`/`propTypes`。`tsc` 在 19.3 类型下零错误；产物用例在 React 19.3.1 的 require 表下加载 `lib/client.js`，多要一个模块就失败。
+- **新增标准 props 不适用**：每个 Slot 现在必带 `useTheme`，并有 `useMediaQuery`、`useMobile`、`useDocumentPortal`、`useDocumentViewport`。插件不读主题、不做媒体查询、不手工构造 `GlobalStandardProps`，因此没有私有主题源要删，也无需 `inject` `uiResponsive`。
+- **list 槽位 item root 不影响布局**：`conversation.input.dock` 是 list 槽位，alpha.3 给每个胜出组件套 `[data-slot-item]`（`display: contents`）。插件 CSS 没有 `[data-slot]` 或槽位直接子元素选择器，宽度用 `calc()` 相对出参计算，UI 用例全绿。
+- **三个 Client 包改为 `immediately` 动态插件包**（ui-slots / ui-primitives / ui-dockkit）：插件不从包根 import 它们；`dsh.client.inject` 的五个包在 alpha.3 中仍都是合法 Client 包，模块表依赖不变。
+- **框架依赖再跨一个 alpha**：DSH 现在 peer Cordis `~4.2.0-alpha.2`、Schemastery `~3.20.0-alpha.2`、loader / include / group `~1.2.0-alpha.2`。开发依赖对齐到这些版本（settings `0.2.3-alpha.3`）。旧 peer `~4.2.0-alpha.1` / `~3.20.0-alpha.1` 本就覆盖 alpha.2 补丁，故仅 settings peer 字符串随 engine 更新。
+- **其余指南条目不适用**：`apply_patch` 默认值、bundle 行包选择、Conversation View focus kind、Host inspect provider 迁移、CUA（macOS `show()`、Windows 部分树 / 应用授权）、Desktop 更新渠道、Factory / hoc DOM 根、Forge 面板签名、通用设置分组槽位、headless 恢复、无效工具参数错误码、office 工具改名、会话面板角标、菜单按钮 `className` 移除、SQLite 事件行、time-context 外框、工具注册表根、语音输入云识别默认值、workspace-changes 3 秒超时。
+- **产品代码零变化**：`src/` 未改；在 React 19 类型下重建的 `lib/index.js`、`lib/index.d.ts`、`lib/client.js` 与 npm 上 `0.1.24` 的 tarball 逐字节相同。回复库、发送链路与折叠偏好无需迁移。
+- **验证**：`pnpm run verify`（构建、类型检查、103 项测试、pack dry-run）；DSH 自带 `evaluatePluginCompatibility` 判定 `0.1.25` 在 `0.2.3-alpha.3` 上 COMPATIBLE，严格 semver 通过、`0.3.0` 仍被拒绝；`dsh --profile web --dump-config` 在 `0.2.3-alpha.3` 上退出码 0、stderr 零行。GUI 返回 HTTP 401，未验证真实页面点击发送；未改 profile 或其他工作区插件。
+
+This release declares DSH `0.2.3-alpha.3` support. The previous manifest admitted it only loosely through the `>=0.2.0 <0.3.0` tail under prerelease matching, while default node-semver said false; the explicit entry makes both rules accept it and `0.3.0` stays rejected. DSH's Web and Desktop clients now run client plugins on React **19.3.1**, so the development dependencies moved to `react`/`react-dom` `^19.3.1` and `@types/react`/`@types/react-dom` `~19.3`; the plugin keeps React external, uses no API that React 19 removed, and typechecks and loads its built client bundle under the new runtime. The new required `useTheme` and responsive/document standard props are untouched because the plugin reads neither. List-slot item roots (`display: contents`) and the three newly dynamic Client packages leave its CSS and module-table dependencies unchanged. Framework development dependencies align with Cordis `4.2.0-alpha.2`, Schemastery `3.20.0-alpha.2`, loader/include/group `1.2.0-alpha.2` and settings `0.2.3-alpha.3`; the existing peer ranges already covered the alpha.2 patch bump. Product artifacts are byte-identical to `0.1.24`, and no data migration is needed.
+
 ## 0.1.24 — 2026-11-23
 
 Verified DSH: `0.2.3-alpha.2` (installed runtime; npm `alpha`). npm `latest` and `next` remain `0.2.2-rc.5`.

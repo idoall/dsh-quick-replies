@@ -8,7 +8,8 @@ const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 
 
 // Modules the web shell seeds into the frozen browser module table: client
 // bundles leave these to the injected `require` instead of inlining. (This
-// list mirrors the harness client build baseline for dsh 0.1.7-alpha.2.)
+// list mirrors the harness client build baseline for dsh 0.2.3-alpha.3,
+// whose module table carries React 19.3.)
 const PLATFORM_MODULES = [
   'react', 'react/jsx-runtime', 'react-dom', 'react-dom/client', '@deepseek-ai/cordis',
   '@deepseek-ai/dsh-client-store',
