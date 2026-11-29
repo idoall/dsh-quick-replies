@@ -32,6 +32,28 @@ describe('release consistency', () => {
     }
   })
 
+  it('marks every exact prerelease in the engine range as compatible', () => {
+    const engine = manifest.dsh.engines.dsh as string
+    const exactVersions = engine.split(' || ').filter(part => /^\d+\.\d+\.\d+-/.test(part))
+    expect(exactVersions.length).toBeGreaterThan(0)
+    for (const version of exactVersions) {
+      expect(manifest.dsh.compatibility.dshReleases[version]).toBe('compatible')
+    }
+    // A range alone never proves a prerelease was checked: the running DSH
+    // release must also be named exactly.
+    expect(exactVersions).toContain(currentDsh)
+  })
+
+  it('runs the Client half on the React 19 module table DSH ships', () => {
+    // DSH 0.2.3-alpha.3 hands client plugins React 19.3; the bundle leaves
+    // react / react-dom external, so the workspace copy the artifact specs
+    // load must be the same major.
+    expect(manifest.devDependencies.react).toMatch(/^\^19\./)
+    expect(manifest.devDependencies['react-dom']).toMatch(/^\^19\./)
+    expect(manifest.devDependencies['@types/react']).toMatch(/^~?19\./)
+    expect(manifest.devDependencies['@types/react-dom']).toMatch(/^~?19\./)
+  })
+
   it('ships bilingual documentation and builds before artifact tests in release paths', () => {
     for (const file of ['README.md', 'README.zh.md', 'CHANGELOG.md']) {
       expect(manifest.files).toContain(file)
