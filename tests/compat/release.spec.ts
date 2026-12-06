@@ -26,7 +26,7 @@ describe('release consistency', () => {
     const engine = manifest.dsh.engines.dsh as string
     const peer = manifest.peerDependencies['@deepseek-ai/dsh-settings'] as string
     expect(peer).toBe(engine)
-    for (const version of [currentDsh, '0.2.2-alpha.3', '0.2.1-rc.5']) {
+    for (const version of [currentDsh, '0.2.3-alpha.4', '0.2.2-alpha.3', '0.2.1-rc.5']) {
       expect(engine.split(' || ')).toContain(version)
       expect(manifest.dsh.compatibility.dshReleases[version]).toBe('compatible')
     }
@@ -42,6 +42,22 @@ describe('release consistency', () => {
     // A range alone never proves a prerelease was checked: the running DSH
     // release must also be named exactly.
     expect(exactVersions).toContain(currentDsh)
+  })
+
+  it('aligns framework development dependencies with the running DSH framework line', () => {
+    // DSH 0.2.3-alpha.4 peers Cordis ~4.2.0-alpha.3 and Schemastery
+    // ~3.20.0-alpha.3, and loader / include / group moved to the same alpha.
+    // The workspace copies are what `tsc` typechecks against, so they must
+    // follow the running DSH instead of trailing it by an alpha.
+    expect(manifest.devDependencies['@deepseek-ai/cordis']).toBe('~4.2.0-alpha.3')
+    expect(manifest.devDependencies['@deepseek-ai/schemastery']).toBe('~3.20.0-alpha.3')
+    for (const name of [
+      '@deepseek-ai/cordis-plugin-loader',
+      '@deepseek-ai/cordis-plugin-include',
+      '@deepseek-ai/cordis-plugin-group',
+    ]) {
+      expect(manifest.devDependencies[name], name).toBe('~1.2.0-alpha.3')
+    }
   })
 
   it('runs the Client half on the React 19 module table DSH ships', () => {
