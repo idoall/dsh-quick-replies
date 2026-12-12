@@ -20,7 +20,7 @@
 
 > A DeepSeek Harness community plugin. It mounts above the session composer and never modifies DSH source.
 >
-> **Supports DSH `0.2.3-alpha.4` (alpha).** Compatibility checked against this release; also supports `0.2.3-alpha.3`, `0.2.3-alpha.2`, `0.2.2-rc.5` (latest and next), `0.2.2-rc.4`, `0.2.2-rc.3`, `0.2.2-rc.2`, `0.2.2-rc.1`, `0.2.2-alpha.3`, `0.2.1-rc.5`, `0.2.2-alpha.2`, `0.2.1-rc.4`, `0.2.1-rc.3`, `0.2.1-rc.2`, `0.2.1-alpha.5`, `0.2.1-alpha.4`, `0.2.1-alpha.3`, `0.2.1-alpha.1`, `0.2.0-rc.2`, `0.2.0-rc.1` and the `0.1.7` line — plugin `0.1.26`.
+> **Supports DSH `0.3.0-alpha.1` (alpha).** Compatibility checked against this release; also supports `0.2.3-alpha.4`, `0.2.3-alpha.3`, `0.2.3-alpha.2`, `0.2.2-rc.5` (latest and next), `0.2.2-rc.4`, `0.2.2-rc.3`, `0.2.2-rc.2`, `0.2.2-rc.1`, `0.2.2-alpha.3`, `0.2.1-rc.5`, `0.2.2-alpha.2`, `0.2.1-rc.4`, `0.2.1-rc.3`, `0.2.1-rc.2`, `0.2.1-alpha.5`, `0.2.1-alpha.4`, `0.2.1-alpha.3`, `0.2.1-alpha.1`, `0.2.0-rc.2`, `0.2.0-rc.1` and the `0.1.7` line — plugin `0.1.27`.
 
 A row of stored text chips sits above the input. Tapping one sends it as an ordinary user message: queued while the session is idle, steered at the next safe boundary while it runs. The plugin never rewrites your draft, never cancels anything, and never stops work.
 
@@ -41,7 +41,7 @@ The reply library is one Host settings entry (`dsh-quick-replies`), so every bro
 
 ## Install
 
-You need DeepSeek Harness with a Web profile. The plugin requires Node.js 20 or newer, but DSH `0.2.3-alpha.4` itself requires **Node.js 24.22.3 or newer in the 24.x line, or 26.13.1 or newer** (Node 25 is not supported); follow the stricter host requirement.
+You need DeepSeek Harness with a Web profile. The plugin requires Node.js 20 or newer, but DSH `0.3.0-alpha.1` itself requires **Node.js 24.22.3 or newer in the 24.x line, or 26.13.1 or newer** (Node 25 is not supported); follow the stricter host requirement.
 
 ```sh
 dsh plugin --profile web add dsh-quick-replies@latest
@@ -98,9 +98,9 @@ window.__DSH_TRANSPORT__ = { fetch: (input, init) => window.fetch(input, init), 
 
 ## Compatibility
 
-Current release `0.1.26` has been compatibility-checked against DSH `0.2.3-alpha.4`, and retains support for `0.2.3-alpha.3`, `0.2.3-alpha.2`, `0.2.2-rc.5`, `0.2.2-rc.4`, `0.2.2-rc.3`, `0.2.2-rc.2`, `0.2.2-rc.1`, `0.2.2-alpha.3`, `0.2.1-rc.5`, `0.2.2-alpha.2`, `0.2.1-rc.4`, `0.2.1-rc.3`, `0.2.1-rc.2`, `0.2.1-alpha.5`, `0.2.1-alpha.4`, `0.2.1-alpha.3`, `0.2.1-alpha.1`, `0.2.0-rc.2`, `0.2.0-rc.1` and the `0.1.7` line (`0.1.7-rc.2`, `0.1.7-rc.1`, `0.1.7-alpha.2`).
+Current release `0.1.27` has been compatibility-checked against DSH `0.3.0-alpha.1`, and retains support for `0.2.3-alpha.4`, `0.2.3-alpha.3`, `0.2.3-alpha.2`, `0.2.2-rc.5`, `0.2.2-rc.4`, `0.2.2-rc.3`, `0.2.2-rc.2`, `0.2.2-rc.1`, `0.2.2-alpha.3`, `0.2.1-rc.5`, `0.2.2-alpha.2`, `0.2.1-rc.4`, `0.2.1-rc.3`, `0.2.1-rc.2`, `0.2.1-alpha.5`, `0.2.1-alpha.4`, `0.2.1-alpha.3`, `0.2.1-alpha.1`, `0.2.0-rc.2`, `0.2.0-rc.1` and the `0.1.7` line (`0.1.7-rc.2`, `0.1.7-rc.1`, `0.1.7-alpha.2`).
 
-DSH `0.2.3-alpha.4` keeps the React 19.3 client runtime introduced in `0.2.3-alpha.3`, and its upgrade guides for this step cover host, CUA, desktop, Session-storage, Forge and office work. The one client-surface guide — `conversation.chat.node` renderers now read `usePresentation` from the node slot itself — does not apply: this plugin registers only `conversation.input.dock`. It never calls `ctx.emit`, and its single listener (`connection/reset` → reload) is never unregistered from another listener mid-dispatch, so the new `emit` error-isolation and listener-removal rules leave it untouched. Development dependencies now move with the host framework line, Cordis `4.2.0-alpha.3` and Schemastery `3.20.0-alpha.3`; the built bundles are byte-identical to `0.1.25`.
+DSH `0.3.0-alpha.1` keeps the React 19.3 client runtime. Its 22 upgrade guides for this step cover agent creation and declarative agent config, the execution-host rename, Session state and projection publication, Session panel activities, Forge, CUA, pi-ai and PTC. The only client-surface guide — `ctx.sessionActivities` renamed to `ctx.sessionPanelActivities` with internal panel and section component prop types dropped — does not apply: this plugin registers only `conversation.input.dock` and never injects the activities service. Session state moving into `ctx.sessionData` and projections publishing per driven event are host-side; the `prompt`, `binding` and `scope` contracts the send path uses are unchanged. Development dependencies move with the host framework line, Cordis `4.2.0-alpha.4` and Schemastery `3.20.0-alpha.4`; the built bundles are byte-identical to `0.1.26`.
 
 | Plugin | DSH | Notes |
 | --- | --- | --- |
@@ -127,9 +127,10 @@ DSH `0.2.3-alpha.4` keeps the React 19.3 client runtime introduced in `0.2.3-alp
 | `0.1.23` | `0.2.2-rc.5` | settings development dependency at `0.2.2-rc.5` |
 | `0.1.24` | `0.2.3-alpha.2` | Cordis 4.2 / Schemastery 3.20 development dependencies; DSH's Node.js floor moved to 24.22.3+ / 26.13.1+ |
 | `0.1.25` | `0.2.3-alpha.3` | React 19 client runtime; devDependencies at Cordis `4.2.0-alpha.2` / Schemastery `3.20.0-alpha.2` / settings `0.2.3-alpha.3`; no product code change |
-| **`0.1.26`** | **`0.2.3-alpha.4`** | Current release; devDependencies at Cordis `4.2.0-alpha.3` / Schemastery `3.20.0-alpha.3` / settings `0.2.3-alpha.4`; no product code change |
+| `0.1.26` | `0.2.3-alpha.4` | devDependencies at Cordis `4.2.0-alpha.3` / Schemastery `3.20.0-alpha.3` / settings `0.2.3-alpha.4`; no product code change |
+| **`0.1.27`** | **`0.3.0-alpha.1`** | Current release; devDependencies at Cordis `4.2.0-alpha.4` / Schemastery `3.20.0-alpha.4` / settings `0.3.0-alpha.1`; no product code change |
 
-The latest check covers official package contracts, typechecks, unit/UI tests and built artifacts — the client half was loaded under React `19.3.1` with a require table that rejects any unexpected module, and the host half ran against the settings API of `0.2.3-alpha.4`. The composed Web profile also loads on `0.2.3-alpha.4` (`dsh --profile web --dump-config`: exit 0, no stderr). Live browser interaction was not verified: the GUI returned HTTP 401. No profile configuration or other workspace plugin was changed.
+The latest check covers official package contracts, typechecks, unit/UI tests and built artifacts — the client half was loaded under React `19.3.1` with a require table that rejects any unexpected module, and the host half ran against the settings API of `0.3.0-alpha.1`. The composed Web profile also loads on `0.3.0-alpha.1` (`dsh --profile web --dump-config`: exit 0; its two stderr lines name only other bundles this release refuses). Live browser interaction was not verified: the GUI returned HTTP 401. No profile configuration or other workspace plugin was changed.
 
 Upgrading from any earlier `0.1.x` needs no data migration and no config change. DSH releases newer than the ones listed are not declared compatible until they are tested; if the plugin is incompatible, disable or uninstall it rather than patching DSH core.
 
