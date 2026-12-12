@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.1.28 — 2026-12-12
+
+Verified DSH: `0.3.0-rc.1` (installed runtime; npm `next`). npm `latest` remains `0.2.2-rc.5`; `alpha` remains `0.3.0-alpha.1`.
+
+- 显式将 `0.3.0-rc.1` 加入 DSH engine、settings peer 与兼容矩阵。`0.1.27` 对这一版只是**宽松接纳**：门禁靠尾段 `>=0.2.0 <0.3.0` 的 `includePrerelease` 放行（`0.3.0-rc.1 < 0.3.0`），node-semver 默认规则是 **false**；显式加入后门禁与严格 semver **都**接纳，稳定版 `0.3.0` 与 `0.3.1` 实测仍被拒绝。
+- alpha.1 → 0.3.0-rc.1 只有 **1 条**升级指南：`@deepseek-ai/dsh-client-ui-rewind` 被移除（bundle、`ctx.rewind` 服务、`rewind` Remote 与“从此处撤回重做”控件）。`src/`、`tests/`、`package.json`、`cordis.patch.yml` 与 `docs/` 中 `rewind` 零命中，web profile 的 bundles 也未选它，因此不适用。
+- 七个直接消费的官方包（含向浏览器提供 React 模块表的 `dsh-client-ui-react`）逐文件 md5 比对：`dsh-api-remotes`、`dsh-client-connection`、`dsh-client-ui-conversation`、`dsh-client-ui-settings`、`dsh-settings`、`dsh-client-ui-react` 只有 `package.json` 不同（版本号与相互依赖版本）；`dsh-api-session-controller` 仅 `lib/typert.host.js` 变化——`RemoteErrorDetailsMap` 去掉 `'rewind/in-flight'` 一项，插件从不映射该错误码。`conversation.input.dock`、`prompt`、`binding`、`scope`、`settings` 的 describe / mutate 与 `document-updated` 全部未动。
+- 框架线转为正式版：DSH 0.3.0-rc.1 peer Cordis `~4.2.0`、Schemastery `~3.20.0`、loader / include / group `~1.2.0`。开发依赖已对齐（Cordis `4.2.0`、Schemastery `3.20.0`、include / group / loader `1.2.0`、settings `0.3.0-rc.1`）。旧 peer 范围 `~4.2.0-alpha.1` / `~3.20.0-alpha.1` 本就覆盖正式版 `4.2.0` / `3.20.0`，因此只有 settings 的 peer 字符串随 engine 更新；旧的 `4.2.0-alpha.4` 等 alpha 仍被接纳。
+- React 运行时与宿主 Node.js 下限不变：客户端模块表仍是 `react` / `react-dom` `^19.3.1`（`dsh-client-ui-react` 仅 `package.json` 变化）；宿主仍是 24.x 系列的 24.22.3+，或 26.13.1+（不支持 Node 25）。
+- 产品代码零变化：`src/` 未改；重建的 `lib/index.js`、`lib/index.d.ts`、`lib/client.js`、`lib/client.js.map` 与 npm 上 `0.1.27` 的 tarball 逐字节相同。回复库、发送链路与折叠偏好无需迁移。
+- 验证：`pnpm run verify`（构建、类型检查、104 项测试、pack dry-run）；用 DSH 自带的 `evaluatePluginCompatibility` 判定 `0.1.28` 在 `0.3.0-rc.1` 上为 COMPATIBLE，严格 semver 同样接纳 `0.3.0-rc.1`、仍拒绝 `0.3.0` 与 `0.3.1`；`dsh --profile web --dump-config` 在 `0.3.0-rc.1` 上退出码 0，stderr 一行只点名**其他** bundle（`dsh-cost-meter`）被该版本拒绝，不涉及本插件。GUI 返回 HTTP 401，未验证真实页面点击发送；未修改 profile 或其他工作区插件。
+
+This release declares DSH `0.3.0-rc.1` support, which npm serves as `next`; `latest` stays `0.2.2-rc.5`. The previous manifest admitted rc.1 only loosely — the gate's `includePrerelease` let the `>=0.2.0 <0.3.0` tail pass it while default node-semver said false; the explicit entry makes both accept it, and stable `0.3.0` and `0.3.1` stay rejected. The single alpha.1 → rc.1 guide removes the experimental `@deepseek-ai/dsh-client-ui-rewind` bundle with its `ctx.rewind` service, `rewind` Remote and retract control, and nothing here ever names it. All seven directly consumed packages were compared file by file: six differ only in `package.json`, and `dsh-api-session-controller` only drops the `'rewind/in-flight'` entry from `RemoteErrorDetailsMap`. The framework line went stable (Cordis `4.2.0`, Schemastery `3.20.0`, loader / include / group `1.2.0`) and the development dependencies follow it, while the existing peer ranges already accept those releases. Product artifacts are byte-identical to `0.1.27`; no data migration is needed.
+
 ## 0.1.27 — 2026-12-12
 
 Verified DSH: `0.3.0-alpha.1` (installed runtime; npm `alpha`). npm `latest` and `next` remain `0.2.2-rc.5`.

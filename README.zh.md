@@ -20,7 +20,7 @@
 
 > DeepSeek Harness 社区插件，挂在当前会话输入区上方，不修改 DSH 源码。
 >
-> **已支持 DSH `0.3.0-alpha.1`（alpha）。** 已针对该版本检查兼容性，同时兼容 `0.2.3-alpha.4`、`0.2.3-alpha.3`、`0.2.3-alpha.2`、`0.2.2-rc.5`（latest 与 next）、`0.2.2-rc.4`、`0.2.2-rc.3`、`0.2.2-rc.2`、`0.2.2-rc.1`、`0.2.2-alpha.3`、`0.2.1-rc.5`、`0.2.2-alpha.2`、`0.2.1-rc.4`、`0.2.1-rc.3`、`0.2.1-rc.2`、`0.2.1-alpha.5`、`0.2.1-alpha.4`、`0.2.1-alpha.3`、`0.2.1-alpha.1`、`0.2.0-rc.2`、`0.2.0-rc.1` 与 `0.1.7` 线——插件 `0.1.27`。
+> **已支持 DSH `0.3.0-rc.1`（next）。** 已针对该版本检查兼容性，同时兼容 `0.3.0-alpha.1`、`0.2.3-alpha.4`、`0.2.3-alpha.3`、`0.2.3-alpha.2`、`0.2.2-rc.5`（仍是 DSH 的 npm latest）、`0.2.2-rc.4`、`0.2.2-rc.3`、`0.2.2-rc.2`、`0.2.2-rc.1`、`0.2.2-alpha.3`、`0.2.1-rc.5`、`0.2.2-alpha.2`、`0.2.1-rc.4`、`0.2.1-rc.3`、`0.2.1-rc.2`、`0.2.1-alpha.5`、`0.2.1-alpha.4`、`0.2.1-alpha.3`、`0.2.1-alpha.1`、`0.2.0-rc.2`、`0.2.0-rc.1` 与 `0.1.7` 线——插件 `0.1.28`。
 
 输入框上方显示一排快捷文本。点击后作为普通用户消息发送：会话空闲时进队列，运行中则在下一个安全边界 steer。不改草稿、不 cancel、不 stop。
 
@@ -41,7 +41,7 @@
 
 ## 安装
 
-需要带 Web profile 的 DeepSeek Harness。插件本身要求 Node.js 20 或更新版本，但 DSH `0.3.0-alpha.1` 要求 **Node.js 24.x 系列中的 24.22.3 或更新版本，或 26.13.1 或更新版本**（不支持 Node 25）；请以宿主更高的要求为准。
+需要带 Web profile 的 DeepSeek Harness。插件本身要求 Node.js 20 或更新版本，但 DSH `0.3.0-rc.1` 要求 **Node.js 24.x 系列中的 24.22.3 或更新版本，或 26.13.1 或更新版本**（不支持 Node 25）；请以宿主更高的要求为准。
 
 ```sh
 dsh plugin --profile web add dsh-quick-replies@latest
@@ -98,9 +98,9 @@ window.__DSH_TRANSPORT__ = { fetch: (input, init) => window.fetch(input, init), 
 
 ## 兼容性
 
-当前发布 `0.1.27` 已针对 DSH `0.3.0-alpha.1` 检查兼容性，继续支持 `0.2.3-alpha.4`、`0.2.3-alpha.3`、`0.2.3-alpha.2`、`0.2.2-rc.5`、`0.2.2-rc.4`、`0.2.2-rc.3`、`0.2.2-rc.2`、`0.2.2-rc.1`、`0.2.2-alpha.3`、`0.2.1-rc.5`、`0.2.2-alpha.2`、`0.2.1-rc.4`、`0.2.1-rc.3`、`0.2.1-rc.2`、`0.2.1-alpha.5`、`0.2.1-alpha.4`、`0.2.1-alpha.3`、`0.2.1-alpha.1`、`0.2.0-rc.2`、`0.2.0-rc.1` 与 `0.1.7` 线（`0.1.7-rc.2`、`0.1.7-rc.1`、`0.1.7-alpha.2`）。
+当前发布 `0.1.28` 已针对 DSH `0.3.0-rc.1` 检查兼容性，继续支持 `0.3.0-alpha.1`、`0.2.3-alpha.4`、`0.2.3-alpha.3`、`0.2.3-alpha.2`、`0.2.2-rc.5`（仍是 DSH 的 npm latest）、`0.2.2-rc.4`、`0.2.2-rc.3`、`0.2.2-rc.2`、`0.2.2-rc.1`、`0.2.2-alpha.3`、`0.2.1-rc.5`、`0.2.2-alpha.2`、`0.2.1-rc.4`、`0.2.1-rc.3`、`0.2.1-rc.2`、`0.2.1-alpha.5`、`0.2.1-alpha.4`、`0.2.1-alpha.3`、`0.2.1-alpha.1`、`0.2.0-rc.2`、`0.2.0-rc.1` 与 `0.1.7` 线（`0.1.7-rc.2`、`0.1.7-rc.1`、`0.1.7-alpha.2`）。
 
-DSH `0.3.0-alpha.1` 沿用 **React 19.3** 客户端运行时；这一步的 22 条升级指南覆盖 agent 创建与声明式 agent 配置、执行主机改名、Session 状态与投影发布、Session 面板 activities、Forge、CUA、pi-ai 与 PTC。唯一涉及客户端的条目——`ctx.sessionActivities` 改名为 `ctx.sessionPanelActivities`，并移除内部面板与分栏组件属性类型——与本插件无关：它只注册 `conversation.input.dock`，从不注入 activities 服务。Session 状态迁入 `ctx.sessionData`、投影按被驱动事件发布都在宿主侧；发送链路用到的 `prompt`、`binding`、`scope` 契约未变。开发依赖跟随宿主框架线，改为 Cordis `4.2.0-alpha.4` 与 Schemastery `3.20.0-alpha.4`；构建产物与 `0.1.26` 逐字节相同。
+DSH `0.3.0-rc.1` 沿用 **React 19.3** 客户端运行时。这一步只有一条升级指南——实验性的 `@deepseek-ai/dsh-client-ui-rewind` bundle、它的 `ctx.rewind` 服务与 `rewind` Remote，以及已发送消息下的撤回控件被移除——与本插件无关：插件从不出现 `rewind`、`ctx.rewind` 或该 bundle，Web profile 也没有选它。六个直接消费的官方包逐文件比对：五个只有 `package.json` 不同；`dsh-api-session-controller` 唯一的改动是从 `RemoteErrorDetailsMap` 去掉 `'rewind/in-flight'` 一项，插件从不映射这个错误码。为浏览器提供模块表的 `dsh-client-ui-react` 同样只有 `package.json` 不同，React 19.3 模块表未变。本版框架线转为正式版——Cordis `4.2.0`、Schemastery `3.20.0`、loader / include / group `1.2.0`——开发依赖已跟随；原有 peer 范围 `~4.2.0-alpha.1` 与 `~3.20.0-alpha.1` 本就覆盖这些正式版，因此只有 settings 的 peer 字符串跟着 engine 改。构建产物与 `0.1.27` 逐字节相同。
 
 | 插件 | DSH | 说明 |
 | --- | --- | --- |
@@ -128,9 +128,10 @@ DSH `0.3.0-alpha.1` 沿用 **React 19.3** 客户端运行时；这一步的 22 �
 | `0.1.24` | `0.2.3-alpha.2` | 开发依赖对齐 Cordis 4.2 / Schemastery 3.20；DSH 的 Node.js 下限提高到 24.22.3+ / 26.13.1+ |
 | `0.1.25` | `0.2.3-alpha.3` | React 19 客户端运行时；开发依赖对齐 Cordis `4.2.0-alpha.2` / Schemastery `3.20.0-alpha.2` / settings `0.2.3-alpha.3`；产品代码零变化 |
 | `0.1.26` | `0.2.3-alpha.4` | 开发依赖对齐 Cordis `4.2.0-alpha.3` / Schemastery `3.20.0-alpha.3` / settings `0.2.3-alpha.4`；产品代码零变化 |
-| **`0.1.27`** | **`0.3.0-alpha.1`** | 当前发布；开发依赖对齐 Cordis `4.2.0-alpha.4` / Schemastery `3.20.0-alpha.4` / settings `0.3.0-alpha.1`；产品代码零变化 |
+| `0.1.27` | `0.3.0-alpha.1` | 开发依赖对齐 Cordis `4.2.0-alpha.4` / Schemastery `3.20.0-alpha.4` / settings `0.3.0-alpha.1`；产品代码零变化 |
+| **`0.1.28`** | **`0.3.0-rc.1`** | 当前发布；框架依赖转为正式版，开发依赖对齐 Cordis `4.2.0` / Schemastery `3.20.0` / settings `0.3.0-rc.1`；产品代码零变化 |
 
-本次检查覆盖官方包接口、类型检查、单元/UI 测试与构建产物——客户端半部在 React `19.3.1` 下加载，require 表对任何多余模块直接报错；宿主半部在 `0.3.0-alpha.1` 的 settings API 上运行。合成后的 Web profile 也能在 `0.3.0-alpha.1` 上加载（`dsh --profile web --dump-config`：退出码 0；stderr 只点名其他被该版本拒绝的 bundle）。未完成真实浏览器交互验证：GUI 返回 HTTP 401。未修改 profile 配置或其他工作区插件。
+本次检查覆盖官方包接口、类型检查、单元/UI 测试与构建产物——客户端半部在 React `19.3.1` 下加载，require 表对任何多余模块直接报错；宿主半部在 `0.3.0-rc.1` 的 settings API 上运行。用 DSH 自带的 `evaluatePluginCompatibility` 判定 `0.1.28` 在 `0.3.0-rc.1` 上兼容，同时仍拒绝稳定版 `0.3.0` 与 `0.3.1`；合成后的 Web profile 也能在 `0.3.0-rc.1` 上加载（`dsh --profile web --dump-config`：退出码 0；stderr 一行只点名另一个被该版本拒绝的 bundle）。未完成真实浏览器交互验证：GUI 返回 HTTP 401。未修改 profile 配置或其他工作区插件。
 
 从任何更早的 `0.1.x` 升级都无需迁移数据、无需改配置。比表中更新的 DSH 版本，在实测之前不会声明兼容；万一不兼容，请禁用或卸载插件，不要给 DSH 核心打补丁。
 
