@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.1.27 — 2026-12-12
+
+Verified DSH: `0.3.0-alpha.1` (installed runtime; npm `alpha`). npm `latest` and `next` remain `0.2.2-rc.5`.
+
+- 显式将 `0.3.0-alpha.1` 加入 DSH engine、settings peer 与兼容矩阵。`0.1.26` 对这一版只是**宽松接纳**——门禁靠尾段 `>=0.2.0 <0.3.0` 的 `includePrerelease` 放行（`0.3.0-alpha.1 < 0.3.0`），node-semver 默认规则是 **false**；显式加入后，门禁与严格 semver **都**接纳，稳定版 `0.3.0` 实测仍被拒绝。
+- alpha.4 → 0.3.0-alpha.1 的 22 条指南逐条核对。唯一客户端面条目是 `ctx.sessionActivities` 改名为 `ctx.sessionPanelActivities`（`registerSource` → `register`）并移除内部面板 / 分栏组件属性类型：插件只注册 `conversation.input.dock`，不注入该服务、不导入这些类型，因此不适用。
+- Session 状态迁入 `ctx.sessionData`、投影改为按被驱动事件发布并新增 `meta` / `error`、执行主机改名、agent 创建注册表、声明式 agent 配置移除、SSH bootstrap 设置、unrecorded Session 预设、Forge 与 CUA、pi-ai 1.9 目录、PTC 协议 6 等条目都在宿主侧或与本插件的 settings / 输入区槽位 / 发送链路无关。
+- 六个直接消费的官方包逐文件比对：`dsh-settings` 只改一处文档注释；`dsh-client-ui-settings` 与 `dsh-client-connection` 只有 `package.json` 不同；`dsh-api-remotes` 声明未变；`dsh-api-session-controller` 的 `prompt` / `binding` / `scope` / `updateQueue` 契约未变（`SessionSnapshot.removed` 现在可被清回 `false`，插件不读该字段）；`dsh-client-ui-conversation` 的 `conversation.input.dock` 仍是 `list` / `session`（`InputZone` owner），输入阶段联合未变，仅新增编辑器 `focus()` 与排队面板 `appendToDraft()`。
+- 框架依赖再跨一个 alpha：Cordis `~4.2.0-alpha.4`、Schemastery `~3.20.0-alpha.4`、loader / include / group `~1.2.0-alpha.4`，开发依赖已对齐（Cordis `4.2.0-alpha.4`、Schemastery `3.20.0-alpha.4`、include / group / loader `1.2.0-alpha.4`、settings `0.3.0-alpha.1`）。旧 peer 范围 `~4.2.0-alpha.1` / `~3.20.0-alpha.1` 本就覆盖 alpha.4 补丁，故仅 settings 的 peer 字符串随 engine 更新。
+- React 运行时与宿主 Node.js 下限不变：客户端模块表仍是 `react` / `react-dom` `^19.3.1`，宿主仍是 24.22.3+ 或 26.13.1+（不支持 Node 25）。
+- 产品代码零变化：`src/` 未改；重建的 `lib/index.js`、`lib/index.d.ts`、`lib/client.js` 与 `lib/client.js.map` 与 npm 上 `0.1.26` 的 tarball 逐字节相同。回复库、发送链路与折叠偏好无需迁移。
+- 验证：`pnpm run verify`（构建、类型检查、104 项测试、pack dry-run）；DSH 自带 `evaluatePluginCompatibility` 判定 `0.1.27` 在 `0.3.0-alpha.1` 上为 COMPATIBLE，严格 semver 同样接纳 `0.3.0-alpha.1`、拒绝稳定版 `0.3.0`；`dsh --profile web --dump-config` 在 `0.3.0-alpha.1` 上退出码 0，stderr 两行只点名其他 bundle（`dshmarket`、`dsh-cost-meter`）被拒绝，不涉及本插件。GUI 返回 HTTP 401，未验证真实页面点击发送；未改 profile 或其他工作区插件。
+
+This release declares DSH `0.3.0-alpha.1` support. The previous manifest admitted it only loosely — the gate's `includePrerelease` let the `>=0.2.0 <0.3.0` tail pass it while default node-semver said false; the explicit entry makes both rules accept it and stable `0.3.0` stays rejected. The only client-surface item among the 22 alpha.4 → alpha.1 guides renames `ctx.sessionActivities` to `ctx.sessionPanelActivities` and drops internal panel prop types; this plugin registers only `conversation.input.dock` and touches neither. Session state now lives in `ctx.sessionData`, projection changes publish per driven event with `meta` / `error`, and the execution-host, agent-creation, Forge, CUA and pi-ai items stay on the host side. Of the six consumed packages, `dsh-settings` changed one doc comment, the settings and connection clients differ only in `package.json`, `dsh-api-remotes` keeps its declarations, the session controller keeps `prompt` / `binding` / `scope` / `updateQueue` (only `SessionSnapshot.removed` may now clear), and the conversation package keeps the dock slot and input phases while adding an editor `focus()` and the queue dock's `appendToDraft()`. Framework development dependencies move to Cordis `4.2.0-alpha.4`, Schemastery `3.20.0-alpha.4`, loader/include/group `1.2.0-alpha.4` and settings `0.3.0-alpha.1`; React stays at `^19.3.1`. Product artifacts are byte-identical to `0.1.26`, and no data migration is needed.
 ## 0.1.26 — 2026-12-06
 
 Verified DSH: `0.2.3-alpha.4` (installed runtime; npm `alpha`). npm `latest` and `next` remain `0.2.2-rc.5`.
