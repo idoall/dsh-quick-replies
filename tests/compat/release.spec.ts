@@ -45,18 +45,18 @@ describe('release consistency', () => {
   })
 
   it('aligns framework development dependencies with the running DSH framework line', () => {
-    // DSH 0.3.0-alpha.1 peers Cordis ~4.2.0-alpha.4 and Schemastery
-    // ~3.20.0-alpha.4, and loader / include / group moved to the same alpha.
+    // DSH 0.3.0-rc.1 promotes the whole framework line to a stable release:
+    // Cordis ~4.2.0, Schemastery ~3.20.0, and loader / include / group ~1.2.0.
     // The workspace copies are what `tsc` typechecks against, so they must
     // follow the running DSH instead of trailing it by an alpha.
-    expect(manifest.devDependencies['@deepseek-ai/cordis']).toBe('~4.2.0-alpha.4')
-    expect(manifest.devDependencies['@deepseek-ai/schemastery']).toBe('~3.20.0-alpha.4')
+    expect(manifest.devDependencies['@deepseek-ai/cordis']).toBe('~4.2.0')
+    expect(manifest.devDependencies['@deepseek-ai/schemastery']).toBe('~3.20.0')
     for (const name of [
       '@deepseek-ai/cordis-plugin-loader',
       '@deepseek-ai/cordis-plugin-include',
       '@deepseek-ai/cordis-plugin-group',
     ]) {
-      expect(manifest.devDependencies[name], name).toBe('~1.2.0-alpha.4')
+      expect(manifest.devDependencies[name], name).toBe('~1.2.0')
     }
   })
 
