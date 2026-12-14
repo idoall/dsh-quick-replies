@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.1.29 — 2026-12-14
+
+Verified DSH: `0.3.0-rc.2` (installed runtime; npm `latest` and `next`). npm `alpha` remains `0.3.0-alpha.1`.
+
+- 显式将 `0.3.0-rc.2` 加入 DSH engine、settings peer 与兼容矩阵。`0.1.28` 对这一版只是**宽松接纳**：门禁靠尾段 `>=0.2.0 <0.3.0` 的 `includePrerelease` 放行（`0.3.0-rc.2 < 0.3.0`），而 node-semver 默认规则是 **false**；显式加入后门禁与严格 semver **都**接纳，稳定版 `0.3.0` 与 `0.3.1` 实测仍被拒绝。DSH 的 npm `latest` 本次从 `0.2.2-rc.5` 升到 `0.3.0-rc.2`，README 与发版说明中的标签已同步。
+- rc.1 → rc.2 只有 **1 条**升级指南：`cua-bundle-retired`——自动电脑操作从可选 bundle 改为内置的 `ui-cua.enabled` profile 设置，`@deepseek-ai/dsh-cua-bundle` 及其导出的 patch 退役。插件不挂载、不导入、不配置自动电脑操作，自己的 patch 只插入快捷回复行，因此不适用。
+- 七个直接消费的官方包逐文件比对：`dsh-api-remotes`、`dsh-client-connection`、`dsh-client-ui-conversation`、`dsh-client-ui-settings`、`dsh-settings`、`dsh-client-ui-react`、`dsh-api-session-controller`。其中五个只有 `package.json`（版本号与相互依赖版本）与随包 README 不同；`dsh-client-ui-settings` 只改了一处关于设置持久化策略的源码注释；`dsh-api-session-controller` 只在 `projection-store.ts` 改了一处文档路径。编译产物 JS 与类型声明逐字节相同，只有内嵌改动注释的 source map 不同，发送链路与设置链路的契约全部未动。
+- 框架线不变：DSH 0.3.0-rc.2 仍 peer Cordis `~4.2.0`、Schemastery `~3.20.0`、loader / include / group `~1.2.0`，开发依赖无需移动（Cordis `4.2.0`、Schemastery `3.20.0`、include / group / loader `1.2.0`），只有 settings 开发依赖与 peer 字符串随 engine 更新到 `0.3.0-rc.2`。
+- React 运行时与宿主 Node.js 下限不变：客户端模块表仍是 `react` / `react-dom` `^19.3.1`；宿主仍是 24.x 系列的 24.22.3+，或 26.13.1+（不支持 Node 25）。
+- 产品代码零变化：`src/` 未改；重建的 `lib/index.js`、`lib/index.d.ts`、`lib/client.js`、`lib/client.js.map` 与 npm 上 `0.1.28` 的 tarball 逐字节相同。回复库、发送链路与折叠偏好无需迁移。
+- 验证：`pnpm run verify`（构建、类型检查、104 项测试、pack dry-run）；用 DSH 自带的 `evaluatePluginCompatibility` 判定 `0.1.29` 在 `0.3.0-rc.2` 上为 COMPATIBLE，严格 semver 同样接纳 `0.3.0-rc.2`、仍拒绝 `0.3.0` 与 `0.3.1`；`dsh --profile web --dump-config` 在 `0.3.0-rc.2` 上退出码 0，stderr 只点名**其他**被该版本拒绝的 bundle，不涉及本插件。GUI 未做真实页面点击验证；未修改其他工作区插件。
+
+This release declares DSH `0.3.0-rc.2` support, which npm now serves as both `latest` and `next`. The previous manifest admitted rc.2 only loosely — the gate's `includePrerelease` let the `>=0.2.0 <0.3.0` tail pass it while default node-semver said false; the explicit entry makes both accept it, and stable `0.3.0` and `0.3.1` stay rejected. The single rc.1 → rc.2 guide retires the Computer use bundle in favour of the built-in `ui-cua.enabled` profile setting, which this plugin never mounts. All seven directly consumed packages were compared file by file: five differ only in `package.json` and their READMEs, `dsh-client-ui-settings` edits one comment about settings persistence, and `dsh-api-session-controller` edits one documentation path in `projection-store.ts`; their compiled JavaScript and declarations are byte-identical, so the send and settings surfaces did not move. The framework line stays at Cordis `4.2.0`, Schemastery `3.20.0` and loader / include / group `1.2.0`; only the settings peer string moved with the engine. Product artifacts are byte-identical to `0.1.28`, and no data migration is needed.
+
 ## 0.1.28 — 2026-12-12
 
 Verified DSH: `0.3.0-rc.1` (installed runtime; npm `next`). npm `latest` remains `0.2.2-rc.5`; `alpha` remains `0.3.0-alpha.1`.
