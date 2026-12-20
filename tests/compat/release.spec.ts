@@ -1,9 +1,11 @@
 import { readFileSync } from 'node:fs'
+import semver from 'semver'
 import { describe, expect, it } from 'vitest'
 
 const read = (path: string): string => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8')
 const manifest = JSON.parse(read('package.json'))
 const currentDsh = manifest.devDependencies['@deepseek-ai/dsh-settings'] as string
+const engine = manifest.dsh.engines.dsh as string
 const tag = `v${manifest.version}`
 
 describe('release consistency', () => {
@@ -22,41 +24,72 @@ describe('release consistency', () => {
     expect(read('CHANGELOG.md')).toContain(`## ${manifest.version} —`)
   })
 
-  it('declares each verified DSH prerelease in both engine and settings peer ranges', () => {
-    const engine = manifest.dsh.engines.dsh as string
-    const peer = manifest.peerDependencies['@deepseek-ai/dsh-settings'] as string
-    expect(peer).toBe(engine)
-    for (const version of [currentDsh, '0.2.3-alpha.4', '0.2.2-alpha.3', '0.2.1-rc.5']) {
-      expect(engine.split(' || ')).toContain(version)
-      expect(manifest.dsh.compatibility.dshReleases[version]).toBe('compatible')
+  it('declares the same open-ended DSH range in engine and settings peer', () => {
+    expect(manifest.peerDependencies['@deepseek-ai/dsh-settings']).toBe(engine)
+    // One clause per DSH minor line, each with a prerelease comparator on that
+    // line, so default node-semver (which rejects prereleases without one)
+    // and DSH's own gate (includePrerelease) both accept every RC of a line.
+    // The policy is "everything below 0.3.1": no per-RC plugin release.
+    expect(engine).toBe([
+      '>=0.1.7-alpha.2 <0.2.0-0',
+      '>=0.2.0-0 <0.2.1-0',
+      '>=0.2.1-0 <0.2.2-0',
+      '>=0.2.2-0 <0.2.3-0',
+      '>=0.2.3-0 <0.3.0-0',
+      '>=0.3.0-0 <0.3.1-0',
+    ].join(' || '))
+  })
+
+  it('admits every DSH release below 0.3.1 without a per-RC plugin bump', () => {
+    const gate = (version: string) => semver.satisfies(version, engine, { includePrerelease: true })
+    for (const version of [
+      '0.1.7-alpha.2', '0.1.7-rc.1', '0.1.7-rc.2',
+      '0.2.0-rc.1', '0.2.1-alpha.1', '0.2.1-rc.5',
+      '0.2.2-alpha.2', '0.2.2-rc.5', '0.2.3-alpha.2', '0.2.3-alpha.4',
+      '0.3.0-alpha.1', '0.3.0-rc.1', '0.3.0-rc.2', '0.3.0-rc.3', '0.3.0-rc.4', '0.3.0-rc.99',
+      '0.3.0',
+    ]) {
+      expect(gate(version), version).toBe(true)
+    }
+    for (const version of ['0.1.7-alpha.1', '0.3.1-0', '0.3.1-alpha.0', '0.3.1-rc.1', '0.3.1', '0.3.2', '0.4.0']) {
+      expect(gate(version), version).toBe(false)
+    }
+    // Strict node-semver (no includePrerelease) must accept the whole 0.3.0
+    // line too, so consumers that do not enable prereleases need no bump at
+    // each RC; older lines stay covered the same way.
+    for (const version of [
+      '0.2.1-rc.5', '0.2.2-rc.5', '0.2.3-alpha.4',
+      '0.3.0-alpha.1', '0.3.0-rc.1', '0.3.0-rc.4', '0.3.0-rc.99', '0.3.0',
+    ]) {
+      expect(semver.satisfies(version, engine), version).toBe(true)
+    }
+    for (const version of ['0.3.1-0', '0.3.1', '0.4.0']) {
+      expect(semver.satisfies(version, engine), version).toBe(false)
     }
   })
 
-  it('marks every exact prerelease in the engine range as compatible', () => {
-    const engine = manifest.dsh.engines.dsh as string
-    const exactVersions = engine.split(' || ').filter(part => /^\d+\.\d+\.\d+-/.test(part))
-    expect(exactVersions.length).toBeGreaterThan(0)
-    for (const version of exactVersions) {
-      expect(manifest.dsh.compatibility.dshReleases[version]).toBe('compatible')
+  it('records the running DSH release as compatible and keeps the matrix inside the range', () => {
+    const matrix = manifest.dsh.compatibility.dshReleases as Record<string, string>
+    expect(matrix[currentDsh]).toBe('compatible')
+    for (const [version, status] of Object.entries(matrix)) {
+      expect(status, version).toBe('compatible')
+      expect(semver.satisfies(version, engine, { includePrerelease: true }), version).toBe(true)
     }
-    // A range alone never proves a prerelease was checked: the running DSH
-    // release must also be named exactly.
-    expect(exactVersions).toContain(currentDsh)
   })
 
   it('aligns framework development dependencies with the running DSH framework line', () => {
-    // DSH 0.3.0-rc.1 promotes the whole framework line to a stable release:
-    // Cordis ~4.2.0, Schemastery ~3.20.0, and loader / include / group ~1.2.0.
+    // DSH 0.3.0-rc.4 peers Cordis ~4.2.1, Schemastery ~3.20.1 and
+    // loader / include / group ~1.2.1.
     // The workspace copies are what `tsc` typechecks against, so they must
-    // follow the running DSH instead of trailing it by an alpha.
-    expect(manifest.devDependencies['@deepseek-ai/cordis']).toBe('~4.2.0')
-    expect(manifest.devDependencies['@deepseek-ai/schemastery']).toBe('~3.20.0')
+    // follow the running DSH.
+    expect(manifest.devDependencies['@deepseek-ai/cordis']).toBe('~4.2.1')
+    expect(manifest.devDependencies['@deepseek-ai/schemastery']).toBe('~3.20.1')
     for (const name of [
       '@deepseek-ai/cordis-plugin-loader',
       '@deepseek-ai/cordis-plugin-include',
       '@deepseek-ai/cordis-plugin-group',
     ]) {
-      expect(manifest.devDependencies[name], name).toBe('~1.2.0')
+      expect(manifest.devDependencies[name], name).toBe('~1.2.1')
     }
   })
 

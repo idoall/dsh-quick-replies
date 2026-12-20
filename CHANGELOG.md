@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.1.30 — 2026-12-20
+
+Verified DSH: `0.3.0-rc.4` (installed runtime; npm `latest` and `next`). npm `alpha` remains `0.3.0-alpha.1`.
+
+- **兼容策略改为范围，不再逐 RC 枚举。** DSH engine 与 settings peer 改为每个次版本一段、每段带预发布比较符：`>=0.1.7-alpha.2 <0.2.0-0 || >=0.2.0-0 <0.2.1-0 || >=0.2.1-0 <0.2.2-0 || >=0.2.2-0 <0.2.3-0 || >=0.2.3-0 <0.3.0-0 || >=0.3.0-0 <0.3.1-0`。DSH 门禁（`includePrerelease`）与严格默认 node-semver **都**接纳 `0.3.1` 以下、自 `0.1.7-alpha.2` 起的每个版本——含所有 `0.3.0` RC（含未发布的 `0.3.0-rc.99`）与 `0.3.0` 正式版——并拒绝 `0.3.1-0`、`0.3.1`、`0.3.2`、`0.4.0`；`0.1.7-alpha.1` 及更早仍在范围外。以后官方再发新 RC 无需再发插件版本。
+- 兼容矩阵新增 `0.3.0-rc.4`，保留全部历史条目；测试改用 `semver` 直接断言范围语义（DSH 门禁等价 `includePrerelease: true` 与严格默认两种判定）。
+- `0.3.0-rc.2` → `0.3.0-rc.4` **没有**升级指南条目（安装包索引止于 `v0.3.0-rc.2`）。七个直接消费的官方包逐文件比对：六个只有 `package.json` 与随包 README 不同；`dsh-api-remotes` 的 `lib/client.js` 重新生成，remote 注册表由 170 条增至 172 条——新增 `userQuestions/holdTimeout`、`userQuestions/watchTimeout`，并改了 `userQuestions/answer`、`userQuestions/attachWait` 的描述。其余 remote 描述符逐字节相同，包括 `settings/describe`、`settings/mutate`、`session/prompt`、`session/updateQueue`。
+- 框架线只升补丁版本：DSH 0.3.0-rc.4 依赖 Cordis `~4.2.1`、Schemastery `~3.20.1`、loader / include / group `~1.2.1`。开发依赖已对齐（Cordis `4.2.1`、Schemastery `3.20.1`、include / group / loader `1.2.1`、settings `0.3.0-rc.4`）；原有 peer 范围 `~4.2.0-alpha.1` / `~3.20.0-alpha.1` 本就覆盖这些补丁版，只有 settings 的 peer 字符串随 engine 范围更新。
+- React 运行时与宿主 Node.js 下限不变：客户端模块表仍是 `react` / `react-dom` `^19.3.1`；宿主仍是 24.x 系列的 24.22.3+，或 26.13.1+（不支持 Node 25）。
+- 产品代码零变化：`src/` 未改；重建的 `lib/index.js`、`lib/index.d.ts`、`lib/client.js`、`lib/client.js.map` 与 npm 上 `0.1.29` 的 tarball 逐字节相同。回复库、发送链路与折叠偏好无需迁移。
+- 验证：`pnpm run verify`（构建、类型检查、105 项测试、pack dry-run）；用 DSH 自带的 `evaluatePluginCompatibility` 判定 `0.1.30` 在 `0.3.0-rc.4` 上为 COMPATIBLE，严格 semver 同样接纳 `0.3.0-rc.4` 与 `0.3.0`、拒绝 `0.3.1-0` / `0.3.1` / `0.4.0`；`dsh --profile web --dump-config` 在 `0.3.0-rc.4` 上退出码 0、stderr 为空，未拒绝任何 bundle，也不涉及本插件。GUI 未做真实页面点击验证；未修改 profile 配置或其他工作区插件。
+
+This release replaces the per-RC enumeration with one prerelease-anchored clause per DSH minor line, so both DSH's gate (`includePrerelease`) and strict default node-semver accept every DSH release below `0.3.1` from `0.1.7-alpha.2` onward — including every `0.3.0` RC and `0.3.0` — and reject `0.3.1-0`, `0.3.1` and anything above. A new DSH RC no longer needs a new plugin release. Verified against the installed DSH `0.3.0-rc.4` (npm `latest` and `next`): there are no upgrade-guide entries between `0.3.0-rc.2` and `0.3.0-rc.4`. All seven directly consumed official packages were compared file by file: six differ only in `package.json` and their READMEs; `dsh-api-remotes` regenerates `lib/client.js`, growing its remote registry from 170 to 172 entries (two new `userQuestions` remotes plus description edits on two others), while every other remote descriptor — including `settings/describe`, `settings/mutate`, `session/prompt` and `session/updateQueue` — is byte-identical. The framework line moves by patch releases (Cordis `4.2.1`, Schemastery `3.20.1`, loader / include / group `1.2.1`) and the development dependencies follow; the existing peer ranges already accept them. Product artifacts are byte-identical to `0.1.29`, and no data migration is needed.
+
 ## 0.1.29 — 2026-12-14
 
 Verified DSH: `0.3.0-rc.2` (installed runtime; npm `latest` and `next`). npm `alpha` remains `0.3.0-alpha.1`.
