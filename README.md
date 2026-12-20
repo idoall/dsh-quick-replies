@@ -20,7 +20,7 @@
 
 > A DeepSeek Harness community plugin. It mounts above the session composer and never modifies DSH source.
 >
-> **Supports DSH `0.3.0-rc.2` (npm `latest` and `next`).** Compatibility checked against this release; also supports `0.3.0-rc.1`, `0.3.0-alpha.1`, `0.2.3-alpha.4`, `0.2.3-alpha.3`, `0.2.3-alpha.2`, `0.2.2-rc.5` (DSH's npm `latest` until this release), `0.2.2-rc.4`, `0.2.2-rc.3`, `0.2.2-rc.2`, `0.2.2-rc.1`, `0.2.2-alpha.3`, `0.2.1-rc.5`, `0.2.2-alpha.2`, `0.2.1-rc.4`, `0.2.1-rc.3`, `0.2.1-rc.2`, `0.2.1-alpha.5`, `0.2.1-alpha.4`, `0.2.1-alpha.3`, `0.2.1-alpha.1`, `0.2.0-rc.2`, `0.2.0-rc.1` and the `0.1.7` line — plugin `0.1.29`.
+> **Supports DSH `0.3.0-rc.4` and every DSH release below `0.3.1`** — from the `0.1.7` line onward, including every `0.3.0` RC and the `0.3.0` line. Compatibility checked against `0.3.0-rc.4` (npm `latest` and `next`); a new DSH RC no longer needs a new plugin release. Plugin `0.1.30`.
 
 A row of stored text chips sits above the input. Tapping one sends it as an ordinary user message: queued while the session is idle, steered at the next safe boundary while it runs. The plugin never rewrites your draft, never cancels anything, and never stops work.
 
@@ -41,7 +41,7 @@ The reply library is one Host settings entry (`dsh-quick-replies`), so every bro
 
 ## Install
 
-You need DeepSeek Harness with a Web profile. The plugin requires Node.js 20 or newer, but DSH `0.3.0-rc.2` itself requires **Node.js 24.22.3 or newer in the 24.x line, or 26.13.1 or newer** (Node 25 is not supported); follow the stricter host requirement.
+You need DeepSeek Harness with a Web profile. The plugin requires Node.js 20 or newer, but DSH `0.3.0-rc.4` itself requires **Node.js 24.22.3 or newer in the 24.x line, or 26.13.1 or newer** (Node 25 is not supported); follow the stricter host requirement.
 
 ```sh
 dsh plugin --profile web add dsh-quick-replies@latest
@@ -98,9 +98,11 @@ window.__DSH_TRANSPORT__ = { fetch: (input, init) => window.fetch(input, init), 
 
 ## Compatibility
 
-Current release `0.1.29` has been compatibility-checked against DSH `0.3.0-rc.2`, and retains support for `0.3.0-rc.1`, `0.3.0-alpha.1`, `0.2.3-alpha.4`, `0.2.3-alpha.3`, `0.2.3-alpha.2`, `0.2.2-rc.5` (npm `latest` before this release), `0.2.2-rc.4`, `0.2.2-rc.3`, `0.2.2-rc.2`, `0.2.2-rc.1`, `0.2.2-alpha.3`, `0.2.1-rc.5`, `0.2.2-alpha.2`, `0.2.1-rc.4`, `0.2.1-rc.3`, `0.2.1-rc.2`, `0.2.1-alpha.5`, `0.2.1-alpha.4`, `0.2.1-alpha.3`, `0.2.1-alpha.1`, `0.2.0-rc.2`, `0.2.0-rc.1` and the `0.1.7` line (`0.1.7-rc.2`, `0.1.7-rc.1`, `0.1.7-alpha.2`).
+Current release `0.1.30` declares support for **every DSH release below `0.3.1`** — from `0.1.7-alpha.2` onward, including all `0.3.0` RCs and `0.3.0` — and has been compatibility-checked against DSH `0.3.0-rc.4` (npm `latest` and `next`). `0.3.0-alpha.1` remains on npm's `alpha` tag.
 
-DSH `0.3.0-rc.2` keeps the React 19.3 client runtime and the `24.22.3+` / `26.13.1+` host Node.js floor. This step has exactly one upgrade guide — Computer use moves from an optional bundle to the built-in `ui-cua.enabled` profile setting, and `@deepseek-ai/dsh-cua-bundle` plus its exported patch are retired — and it does not apply: the plugin never mounts, imports or configures Computer use, and its own patch only inserts the quick-replies row. All seven directly consumed official packages were compared file by file: five differ only in `package.json` and their bundled READMEs, `dsh-client-ui-settings` changes one source comment about the settings persistence policy, and `dsh-api-session-controller` changes one documentation path inside `projection-store.ts`; their compiled JavaScript and type declarations are byte-identical (only source maps, which embed the edited comments, differ), so `prompt` / `updateQueue`, `sessions.binding` / `scope`, `conversation.input.dock`, the input-phase union, `settings.configure`, `configForms.get`, `remote.settings` describe / mutate and `settings/document-updated` did not move. The framework line stays at Cordis `4.2.0`, Schemastery `3.20.0` and loader / include / group `1.2.0`, so only the settings peer string moved with the engine. The built bundles are byte-identical to `0.1.28`.
+DSH `0.3.0-rc.4` keeps the React 19.3 client runtime and the `24.22.3+` / `26.13.1+` host Node.js floor. Between the last checked release `0.3.0-rc.2` and `0.3.0-rc.4` there are **no** upgrade-guide entries (the index ends at `v0.3.0-rc.2`). All seven directly consumed official packages were compared file by file: six differ only in `package.json` and their bundled READMEs; `dsh-api-remotes` has a regenerated `lib/client.js` whose remote registry grows from 170 to 172 entries — the two new `userQuestions/holdTimeout` and `userQuestions/watchTimeout` remotes, plus description edits to `userQuestions/answer` and `userQuestions/attachWait`. Every other remote descriptor, including `settings/describe`, `settings/mutate`, `session/prompt` and `session/updateQueue`, is byte-identical, and `prompt` / `binding` / `scope` / `updateQueue`, `conversation.input.dock`, the input-phase union, `settings.configure`, `configForms.get` and `settings/document-updated` did not move. The framework line moves by patch releases — Cordis `4.2.1`, Schemastery `3.20.1`, loader / include / group `1.2.1` — and the development dependencies follow; the existing peer ranges (`~4.2.0-alpha.1`, `~3.20.0-alpha.1`) already accept them, so only the settings peer string follows the engine range. The built bundles are byte-identical to `0.1.29`.
+
+The engine and settings peer ranges are now one clause per DSH minor line, each anchored with a prerelease comparator (`>=0.3.0-0 <0.3.1-0` …). Both DSH's own gate (`includePrerelease`) and strict default node-semver therefore accept every DSH release below `0.3.1`, and reject `0.3.1-0`, `0.3.1` and anything above; `0.1.7-alpha.1` and older stay outside the supported range. No per-RC plugin bump is needed any more.
 
 | Plugin | DSH | Notes |
 | --- | --- | --- |
@@ -130,9 +132,10 @@ DSH `0.3.0-rc.2` keeps the React 19.3 client runtime and the `24.22.3+` / `26.13
 | `0.1.26` | `0.2.3-alpha.4` | devDependencies at Cordis `4.2.0-alpha.3` / Schemastery `3.20.0-alpha.3` / settings `0.2.3-alpha.4`; no product code change |
 | `0.1.27` | `0.3.0-alpha.1` | devDependencies at Cordis `4.2.0-alpha.4` / Schemastery `3.20.0-alpha.4` / settings `0.3.0-alpha.1`; no product code change |
 | `0.1.28` | `0.3.0-rc.1` | Framework dependencies move to the stable line, devDependencies at Cordis `4.2.0` / Schemastery `3.20.0` / settings `0.3.0-rc.1`; no product code change |
-| **`0.1.29`** | **`0.3.0-rc.2`** | Current release; DSH npm `latest` and `next`; settings development dependency at `0.3.0-rc.2`; no product code change |
+| `0.1.29` | `0.3.0-rc.2` | DSH npm `latest` and `next` at the time; settings development dependency at `0.3.0-rc.2`; no product code change |
+| **`0.1.30`** | **`0.3.0-rc.4`** | Current release; compatibility declared as a range for every DSH release below `0.3.1` (from `0.1.7-alpha.2`); framework devDependencies at Cordis `4.2.1` / Schemastery `3.20.1` / loader / include / group `1.2.1`, settings `0.3.0-rc.4`; no product code change |
 
-The latest check covers official package contracts, typechecks, unit/UI tests and built artifacts — the client half was loaded under React `19.3.1` with a require table that rejects any unexpected module, and the host half ran against the settings API of `0.3.0-rc.2`. DSH's own `evaluatePluginCompatibility` accepts `0.1.29` on `0.3.0-rc.2` while still refusing stable `0.3.0` and `0.3.1`; the composed Web profile loads on `0.3.0-rc.2` (`dsh --profile web --dump-config`: exit 0; its stderr lines name only other bundles this release refuses). Live browser interaction was not verified here: the GUI returns HTTP 401 on the Host. No profile configuration or other workspace plugin was changed.
+The latest check covers official package contracts, typechecks, unit/UI tests and built artifacts — the client half was loaded under React `19.3.1` with a require table that rejects any unexpected module, and the host half ran against the settings API of `0.3.0-rc.4`. DSH's own `evaluatePluginCompatibility` accepts `0.1.30` on `0.3.0-rc.4`, and strict node-semver accepts every `0.3.0` RC as well as `0.3.0`; `0.3.1-0`, `0.3.1` and `0.4.0` are rejected. The composed Web profile loads on `0.3.0-rc.4` (`dsh --profile web --dump-config`: exit 0, stderr empty). Live browser interaction was not verified here: the GUI returns HTTP 401 on the Host. No profile configuration or other workspace plugin was changed.
 
 Upgrading from any earlier `0.1.x` needs no data migration and no config change. DSH releases newer than the ones listed are not declared compatible until they are tested; if the plugin is incompatible, disable or uninstall it rather than patching DSH core.
 
