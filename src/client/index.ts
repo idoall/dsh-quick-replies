@@ -172,10 +172,16 @@ function apply(ctx: ClientCtx): void {
   /** Resolve the direct channel's Remote face; `ctx.get` covers a payload we could not read. */
   const directRemote = (): SettingsRemoteLike | undefined => {
     if (remoteSettings !== undefined) return remoteSettings
-    try {
-      remoteSettings = settingsRemoteFace(ctx.get('remote.settings'))
-    } catch {
-      // The dotted service key is not readable on this context.
+    for (const key of ['remote:settings', 'remote.settings']) {
+      try {
+        const face = settingsRemoteFace(ctx.get(key))
+        if (face !== undefined) {
+          remoteSettings = face
+          break
+        }
+      } catch {
+        // This service key is not readable on this context.
+      }
     }
     return remoteSettings
   }
@@ -214,20 +220,36 @@ function apply(ctx: ClientCtx): void {
   // Every read here is contained: the injected payload intentionally refuses the
   // dotted PARENT (`payload.remote` throws "cannot get property … without
   // inject"), so one unreadable member must never abort the whole wiring.
-  try {
-    ctx.inject(['remote.settings'], (raw: never) => {
-      try {
-        remoteSettings = settingsRemoteOf(raw) ?? remoteSettings
-        channel.refresh()
-        const invalidations = settingsInvalidationsOf(ctx.get('remote'))
-        if (invalidations !== undefined) {
-          disposers.push(invalidations(() => channel.reload()))
-        }
-      } catch {
-        // No usable Remote seam: the direct channel stays closed and the official
-        // scope keeps its verdict.
+  // DSH 0.4.0-alpha.1 (Cordis 4.2.2-alpha.3) names associated services with
+  // ':' (`remote:settings`); older releases use the dotted `remote.settings`.
+  // The new key goes first; Cordis 4.2.2-alpha.3 also silently normalizes the
+  // dotted key, so both callbacks may fire and the first successful attach
+  // wins. On older Cordis the colon key never resolves and the dotted one does.
+  let remoteAttached = false
+  const attachRemote = (raw: never): void => {
+    if (remoteAttached) return
+    try {
+      const face = settingsRemoteOf(raw)
+      if (face === undefined) return
+      remoteSettings = face
+      remoteAttached = true
+      channel.refresh()
+      const invalidations = settingsInvalidationsOf(ctx.get('remote'))
+      if (invalidations !== undefined) {
+        disposers.push(invalidations(() => channel.reload()))
       }
-    })
+    } catch {
+      // No usable Remote seam: the direct channel stays closed and the official
+      // scope keeps its verdict.
+    }
+  }
+  try {
+    ctx.inject(['remote:settings'], attachRemote)
+  } catch {
+    // Older Cordis: the colon-associated service key does not exist yet.
+  }
+  try {
+    ctx.inject(['remote.settings'], attachRemote)
   } catch {
     // No Remote seam: non-loopback pages keep the honest unavailable state.
   }

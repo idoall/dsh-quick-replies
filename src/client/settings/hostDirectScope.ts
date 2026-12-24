@@ -93,23 +93,28 @@ export function settingsRemoteFace(value: unknown): SettingsRemoteLike | undefin
 }
 
 /**
- * Guard: read the `remote.settings` face off an injection payload.
+ * Guard: read the `remote:settings` (`remote.settings` before DSH 0.4.0-alpha.1)
+ * face off an injection payload.
  *
- * The payload a `ctx.inject(['remote.settings'], …)` callback receives exposes
- * the LITERAL service key. Reading the dotted PARENT off that injected context
+ * The payload a `ctx.inject(['remote:settings'], …)` (or the older dotted key)
+ * callback receives exposes the LITERAL service key. Reading the PARENT off that injected context
  * (`payload.remote`) throws `cannot get property "remote" without inject` — a
  * throw that used to abort the whole wiring callback on a LAN page. So the
- * literal key is read FIRST and every read is contained; the nested
+ * literal keys are read FIRST (colon, then dot) and every read is contained; the nested
  * (`payload.remote.settings`) shape is only a fallback for a plain object
  * payload. Both absence and refusal answer `undefined`.
  */
 export function settingsRemoteOf(raw: unknown): SettingsRemoteLike | undefined {
   if (!isRecord(raw)) return undefined
-  try {
-    const direct = settingsRemoteFace((raw as Record<string, unknown>)['remote.settings'])
-    if (direct !== undefined) return direct
-  } catch {
-    // Injected-context proxy refusal: fall through to the nested shape.
+  // Cordis 4.2.2-alpha.3 (DSH 0.4.0-alpha.1) names associated services with
+  // ':' (`remote:settings`); older releases use the dotted `remote.settings`.
+  for (const key of ['remote:settings', 'remote.settings']) {
+    try {
+      const direct = settingsRemoteFace((raw as Record<string, unknown>)[key])
+      if (direct !== undefined) return direct
+    } catch {
+      // Injected-context proxy refusal: try the next shape.
+    }
   }
   try {
     const remote = (raw as { remote?: unknown }).remote

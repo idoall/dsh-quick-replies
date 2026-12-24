@@ -123,6 +123,35 @@ describe.skipIf(skip)('built client half (lib/client.js)', () => {
     expect(typeof mod.apply).toBe('function')
   })
 
+  it('injects the colon-associated remote:settings service first and keeps the dotted key as fallback', () => {
+    const previous = { window: globalThis as unknown as Record<string, unknown>, doc: (globalThis as unknown as Record<string, unknown>).document }
+    ;(globalThis as unknown as Record<string, unknown>).window = { visualViewport: undefined }
+    ;(globalThis as unknown as Record<string, unknown>).document = {
+      querySelector: () => ({ parentNode: { removeChild() {} } }),
+      createElement: () => ({ dataset: {}, textContent: '' }),
+      head: { appendChild() {} },
+    }
+    try {
+      const { exports: mod } = evaluateClient()
+      const injected: string[] = []
+      const ctx = {
+        slots: { inject(_name: string, cb: () => unknown) { cb() }, register: (registration: unknown) => registration },
+        sessions: { binding: () => undefined, scope: () => undefined },
+        conversation: { input: { for: () => undefined }, blocks: { storeFor: () => undefined } },
+        get: () => undefined,
+        inject(names: string[], _cb: (raw: never) => void) { injected.push(...names) },
+        effect(setup: () => (() => void) | void) { setup() },
+      }
+      ;(mod.apply as (ctx: never) => void)(ctx as never)
+      expect(injected).toContain('remote:settings')
+      expect(injected).toContain('remote.settings')
+      expect(injected.indexOf('remote:settings')).toBeLessThan(injected.indexOf('remote.settings'))
+    } finally {
+      ;(globalThis as unknown as Record<string, unknown>).window = previous.window
+      ;(globalThis as unknown as Record<string, unknown>).document = previous.doc
+    }
+  })
+
   it('registers exactly ONE input.dock entry (id quick-replies, order 30) and styles are disposed', () => {
     // Minimal browser DOM (apply injects one <style data-plugin-css>).
     const tags: Array<{ dataset: Record<string, string>; textContent: string; parentNode: unknown | null }> = []
