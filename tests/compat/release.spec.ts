@@ -29,41 +29,45 @@ describe('release consistency', () => {
     // One clause per DSH minor line, each with a prerelease comparator on that
     // line, so default node-semver (which rejects prereleases without one)
     // and DSH's own gate (includePrerelease) both accept every RC of a line.
-    // The policy is "everything below 0.3.1": no per-RC plugin release.
+    // The policy is "everything below 0.4.0", including the 0.4.0 pre-releases:
+    // no per-RC plugin release. The last clause gives 0.4.0 prereleases a
+    // comparator on their own tuple so strict node-semver admits them too.
     expect(engine).toBe([
       '>=0.1.7-alpha.2 <0.2.0-0',
       '>=0.2.0-0 <0.2.1-0',
       '>=0.2.1-0 <0.2.2-0',
       '>=0.2.2-0 <0.2.3-0',
       '>=0.2.3-0 <0.3.0-0',
-      '>=0.3.0-0 <0.3.1-0',
+      '>=0.3.0-0 <0.4.0',
+      '>=0.4.0-0 <0.4.0',
     ].join(' || '))
   })
 
-  it('admits every DSH release below 0.3.1 without a per-RC plugin bump', () => {
+  it('admits every DSH release below 0.4.0 without a per-RC plugin bump', () => {
     const gate = (version: string) => semver.satisfies(version, engine, { includePrerelease: true })
     for (const version of [
       '0.1.7-alpha.2', '0.1.7-rc.1', '0.1.7-rc.2',
       '0.2.0-rc.1', '0.2.1-alpha.1', '0.2.1-rc.5',
       '0.2.2-alpha.2', '0.2.2-rc.5', '0.2.3-alpha.2', '0.2.3-alpha.4',
-      '0.3.0-alpha.1', '0.3.0-rc.1', '0.3.0-rc.2', '0.3.0-rc.3', '0.3.0-rc.4', '0.3.0-rc.99',
-      '0.3.0',
+      '0.3.0-alpha.1', '0.3.0-rc.1', '0.3.0-rc.2', '0.3.0-rc.3', '0.3.0-rc.4', '0.3.0-rc.5', '0.3.0',
+      '0.4.0-0', '0.4.0-1', '0.4.0-alpha.1', '0.4.0-rc.1', '0.4.0-rc.99',
     ]) {
       expect(gate(version), version).toBe(true)
     }
-    for (const version of ['0.1.7-alpha.1', '0.3.1-0', '0.3.1-alpha.0', '0.3.1-rc.1', '0.3.1', '0.3.2', '0.4.0']) {
+    for (const version of ['0.1.7-alpha.1', '0.4.0', '0.4.1-alpha.0', '0.4.1', '0.5.0-alpha.1', '1.0.0']) {
       expect(gate(version), version).toBe(false)
     }
     // Strict node-semver (no includePrerelease) must accept the whole 0.3.0
-    // line too, so consumers that do not enable prereleases need no bump at
-    // each RC; older lines stay covered the same way.
+    // and 0.4.0 pre-release lines too, so consumers that do not enable
+    // prereleases need no bump at each RC; older lines stay covered likewise.
     for (const version of [
       '0.2.1-rc.5', '0.2.2-rc.5', '0.2.3-alpha.4',
-      '0.3.0-alpha.1', '0.3.0-rc.1', '0.3.0-rc.4', '0.3.0-rc.99', '0.3.0',
+      '0.3.0-alpha.1', '0.3.0-rc.1', '0.3.0-rc.4', '0.3.0-rc.5', '0.3.0-rc.99', '0.3.0',
+      '0.4.0-0', '0.4.0-1', '0.4.0-alpha.1', '0.4.0-rc.99',
     ]) {
       expect(semver.satisfies(version, engine), version).toBe(true)
     }
-    for (const version of ['0.3.1-0', '0.3.1', '0.4.0']) {
+    for (const version of ['0.4.0', '0.4.1-alpha.0', '0.4.1', '0.5.0-alpha.1']) {
       expect(semver.satisfies(version, engine), version).toBe(false)
     }
   })
@@ -78,18 +82,18 @@ describe('release consistency', () => {
   })
 
   it('aligns framework development dependencies with the running DSH framework line', () => {
-    // DSH 0.3.0-rc.4 peers Cordis ~4.2.1, Schemastery ~3.20.1 and
-    // loader / include / group ~1.2.1.
+    // DSH 0.4.0-alpha.1 peers Cordis ~4.2.2-alpha.3, Schemastery
+    // ~3.20.2-alpha.3 and loader / include / group ~1.2.2-alpha.3.
     // The workspace copies are what `tsc` typechecks against, so they must
     // follow the running DSH.
-    expect(manifest.devDependencies['@deepseek-ai/cordis']).toBe('~4.2.1')
-    expect(manifest.devDependencies['@deepseek-ai/schemastery']).toBe('~3.20.1')
+    expect(manifest.devDependencies['@deepseek-ai/cordis']).toBe('~4.2.2-alpha.3')
+    expect(manifest.devDependencies['@deepseek-ai/schemastery']).toBe('~3.20.2-alpha.3')
     for (const name of [
       '@deepseek-ai/cordis-plugin-loader',
       '@deepseek-ai/cordis-plugin-include',
       '@deepseek-ai/cordis-plugin-group',
     ]) {
-      expect(manifest.devDependencies[name], name).toBe('~1.2.1')
+      expect(manifest.devDependencies[name], name).toBe('~1.2.2-alpha.3')
     }
   })
 

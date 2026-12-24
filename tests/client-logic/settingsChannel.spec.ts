@@ -266,6 +266,24 @@ describe('settingsRemoteOf / settingsInvalidationsOf guards', () => {
     expect(settingsRemoteFace({ describe: () => undefined })).toBeUndefined()
   })
 
+  it('reads the colon-associated remote:settings key introduced by DSH 0.4.0-alpha.1', () => {
+    const remote = makeRemote().remote
+    expect(settingsRemoteOf({ 'remote:settings': remote })).toBe(remote)
+    // What a real `ctx.inject(['remote:settings'], …)` payload does: the dotted
+    // parent is not injected, so reading it throws.
+    const payload = {
+      'remote:settings': remote,
+      get remote(): never {
+        throw new Error('cannot get property "remote" without inject')
+      },
+    }
+    expect(settingsRemoteOf(payload)).toBe(remote)
+    expect(settingsRemoteOf({ 'remote:settings': { describe: () => undefined } })).toBeUndefined()
+    // The new colon key wins when a payload carries both spellings.
+    const other = makeRemote().remote
+    expect(settingsRemoteOf({ 'remote.settings': other, 'remote:settings': remote })).toBe(remote)
+  })
+
   it('never throws when the injected context REFUSES the dotted parent (LAN wiring regression)', () => {
     const remote = makeRemote().remote
     // What a real `ctx.inject(['remote.settings'], …)` payload does: the dotted

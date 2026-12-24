@@ -56,7 +56,7 @@ export interface ConfigFormsFace {
  *
  * The literal service key is read inside a `try`, because an injected payload
  * proxy can refuse a member read (the failure this plugin already hit on the
- * dotted `remote.settings` parent). Absence and refusal both answer
+ * `remote:settings` / `remote.settings` parent). Absence and refusal both answer
  * `undefined`, which leaves the channel on its direct Host path.
  *
  * @param raw - the payload a `ctx.inject(['configForms'], …)` callback received.
